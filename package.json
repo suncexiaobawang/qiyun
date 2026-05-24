@@ -1,0 +1,53 @@
+{
+  "name": "qiyun-tree",
+  "version": "1.0.0",
+  "private": true,
+  "description": "气运树 - 疗愈型微信小程序",
+  "templateInfo": {
+    "name": "vue3",
+    "typescript": true,
+    "css": "sass"
+  },
+  "scripts": {
+    "build:weapp": "taro build --type weapp",
+    "dev:weapp": "npm run build:weapp -- --watch",
+    "build:swan": "taro build --type swan",
+    "dev:swan": "npm run build:swan -- --watch",
+    "build:alipay": "taro build --type alipay",
+    "dev:alipay": "npm run build:alipay -- --watch",
+    "build:tt": "taro build --type tt",
+    "dev:tt": "npm run build:tt -- --watch",
+    "build:h5": "taro build --type h5",
+    "dev:h5": "npm run build:h5 -- --watch"
+  },
+  "dependencies": {
+    "@babel/core": "^7.24.0",
+    "@babel/runtime": "^7.24.0",
+    "@tarojs/cli": "^4.0.9",
+    "@tarojs/components": "^4.0.9",
+    "@tarojs/helper": "^4.0.9",
+    "@tarojs/plugin-framework-vue3": "^4.0.9",
+    "@tarojs/plugin-platform-weapp": "^4.0.9",
+    "@tarojs/runtime": "^4.0.9",
+    "@tarojs/shared": "^4.0.9",
+    "@tarojs/taro": "^4.0.9",
+    "@tarojs/webpack5-runner": "^4.0.9",
+    "babel-preset-taro": "^4.0.9",
+    "pinia": "^2.1.7",
+    "postcss": "^8.4.35",
+    "sass": "^1.71.0",
+    "typescript": "~5.4.0",
+    "vue": "^3.4.21",
+    "webpack": "^5.91.0"
+  },
+  "devDependencies": {
+    "@babel/plugin-proposal-class-properties": "^7.18.6",
+    "@babel/plugin-transform-runtime": "^7.29.0",
+    "@babel/preset-env": "^7.29.5",
+    "@types/node": "^22.14.0",
+    "@vue/babel-plugin-jsx": "^2.0.1",
+    "@vue/compiler-sfc": "^3.4.21",
+    "miniprogram-api-typings": "^5.2.1",
+    "vue-loader": "^17.4.2"
+  }
+}

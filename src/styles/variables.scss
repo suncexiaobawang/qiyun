@@ -1,0 +1,68 @@
+// ==========================================
+// 全局样式变量
+// ==========================================
+
+// ---- 主题色 ----
+$color-primary: #5B8C5A;         // 森林绿 - 主色调
+$color-primary-light: #7DB87C;   // 浅绿
+$color-primary-dark: #3D6B3C;    // 深绿
+
+$color-secondary: #C4A265;       // 金色 - 辅助色
+$color-accent: #E8A87C;          // 暖橙 - 点缀色
+
+// ---- 背景色 ----
+$bg-page: #F5F0E8;              // 页面背景 - 暖白
+$bg-card: #FFFFFF;               // 卡片背景
+$bg-overlay: rgba(0, 0, 0, 0.4); // 遮罩背景
+
+// ---- 文字色 ----
+$text-primary: #2D3436;          // 主文字
+$text-secondary: #636E72;        // 次要文字
+$text-light: #B2BEC3;            // 浅色文字
+$text-white: #FFFFFF;            // 白色文字
+
+// ---- 昼夜色调 ----
+$day-sky-top: #87CEEB;           // 白天天空
+$day-sky-bottom: #E0F0E8;        // 白天地平线
+$dusk-sky-top: #E8956B;          // 黄昏天空
+$dusk-sky-bottom: #F5D6BA;       // 黄昏地平线
+$night-sky-top: #1A1A3E;         // 夜晚天空
+$night-sky-bottom: #2D2D5E;      // 夜晚地平线
+
+// ---- 运势色 ----
+$fortune-blessing: #FF6B6B;      // 福运 - 红
+$fortune-wealth: #FFD93D;        // 财运 - 金
+$fortune-love: #FF9FF3;          // 桃花运 - 粉
+$fortune-smooth: #54A0FF;        // 顺运 - 蓝
+$fortune-career: #5F27CD;        // 事业运 - 紫
+
+// ---- 圆角 ----
+$radius-sm: 8px;
+$radius-md: 16px;
+$radius-lg: 24px;
+$radius-round: 50%;
+
+// ---- 间距 ----
+$spacing-xs: 8px;
+$spacing-sm: 16px;
+$spacing-md: 24px;
+$spacing-lg: 32px;
+$spacing-xl: 48px;
+
+// ---- 字体大小 ----
+$font-xs: 20px;     // Taro 设计稿 750px
+$font-sm: 24px;
+$font-md: 28px;
+$font-lg: 32px;
+$font-xl: 36px;
+$font-xxl: 44px;
+
+// ---- 阴影 ----
+$shadow-sm: 0 2px 8px rgba(0, 0, 0, 0.08);
+$shadow-md: 0 4px 16px rgba(0, 0, 0, 0.12);
+$shadow-lg: 0 8px 32px rgba(0, 0, 0, 0.16);
+
+// ---- 过渡 ----
+$transition-fast: 0.15s ease;
+$transition-normal: 0.3s ease;
+$transition-slow: 0.5s ease;

@@ -1,0 +1,9 @@
+{
+  "name": "acquireTree",
+  "version": "1.0.0",
+  "description": "获得初始树",
+  "main": "index.js",
+  "dependencies": {
+    "wx-server-sdk": "~2.6.3"
+  }
+}

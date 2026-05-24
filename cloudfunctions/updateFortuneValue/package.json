@@ -1,0 +1,9 @@
+{
+  "name": "updateFortuneValue",
+  "version": "1.0.0",
+  "description": "更新气运值",
+  "main": "index.js",
+  "dependencies": {
+    "wx-server-sdk": "~2.6.3"
+  }
+}

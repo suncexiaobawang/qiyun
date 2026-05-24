@@ -1,0 +1,63 @@
+@import './variables.scss';
+
+// ==========================================
+// 主题样式
+// ==========================================
+
+// ---- 卡片样式 ----
+.theme-card {
+  background: $bg-card;
+  border-radius: $radius-lg;
+  padding: $spacing-md;
+  box-shadow: $shadow-sm;
+}
+
+// ---- 疗愈风格按钮 ----
+.theme-btn {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: $radius-lg;
+  padding: $spacing-sm $spacing-lg;
+  font-size: $font-lg;
+  font-weight: 500;
+  transition: all $transition-normal;
+
+  &--primary {
+    background: linear-gradient(135deg, $color-primary, $color-primary-light);
+    color: $text-white;
+    box-shadow: 0 4px 12px rgba($color-primary, 0.3);
+  }
+
+  &--secondary {
+    background: $bg-card;
+    color: $color-primary;
+    border: 2px solid $color-primary;
+  }
+
+  &--accent {
+    background: linear-gradient(135deg, $color-secondary, $color-accent);
+    color: $text-white;
+    box-shadow: 0 4px 12px rgba($color-secondary, 0.3);
+  }
+
+  &--disabled {
+    opacity: 0.5;
+    pointer-events: none;
+  }
+}
+
+// ---- 呼吸光效 ----
+@keyframes breathe {
+  0%, 100% { opacity: 0.6; transform: scale(1); }
+  50% { opacity: 1; transform: scale(1.02); }
+}
+
+.breathe-glow {
+  animation: breathe 3s ease-in-out infinite;
+}
+
+// ---- 柔和阴影 ----
+.soft-shadow {
+  box-shadow: $shadow-md;
+}
