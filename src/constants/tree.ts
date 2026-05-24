@@ -33,8 +33,9 @@ export const TIME_PERIODS = ['day', 'dusk', 'night'] as const
 export type TimePeriod = typeof TIME_PERIODS[number]
 
 // 构建树图片云存储路径
-export function buildTreeImageFileID(treeType: string, level: number): string {
-  return `${TREE_IMAGE_BASE_PATH}/${treeType}/${treeType}-level-${level}.webp`
+// 暂时所有树种共用fuyun图片，待各树种美术资源就绪后按实际treeType加载
+export function buildTreeImageFileID(_treeType: string, level: number): string {
+  return `${TREE_IMAGE_BASE_PATH}/fuyun/fuyun-level-${level}.webp`
 }
 
 // 每轮浇水次数

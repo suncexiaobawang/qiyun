@@ -59,11 +59,9 @@
 import { ref, computed, onMounted } from 'vue'
 import Taro from '@tarojs/taro'
 import { useUserStore } from '@/store/user'
-import { useTreeStore } from '@/store/tree'
 
 const isLogging = ref(false)
 const userStore = useUserStore()
-const treeStore = useTreeStore()
 
 const btnText = computed(() => {
   if (isLogging.value) return '正在种下你的气运树...'
@@ -77,22 +75,12 @@ const handleLogin = async () => {
   try {
     // 1. 登录
     await userStore.login()
-
-    // 2. 检查/获取初始树
-    Taro.showLoading({ title: '正在种树...', mask: true })
-    await treeStore.loadCurrentTree()
-    Taro.hideLoading()
-
-    // 3. 标记新用户（用于首页显示引导）
-    if (!treeStore.currentTree?.growthRounds) {
-      // 新树，标记需要引导
-      Taro.setStorageSync('qiyun_need_guide', 'true')
-    }
-
-    // 4. 跳转首页
+    // 2. 标记新用户（用于首页显示引导）
+    // loadCurrentTree 交给首页的 AssetLoader 统一加载，保持 Loading 体验一致
+    Taro.setStorageSync('qiyun_login_fresh', 'true')
+    // 3. 跳转首页（首页会展示带进度条的 Loading 遮罩）
     Taro.redirectTo({ url: '/pages/home/index' })
   } catch (err) {
-    Taro.hideLoading()
     console.error('登录失败:', err)
     Taro.showToast({ title: '登录失败，请重试', icon: 'none' })
   } finally {

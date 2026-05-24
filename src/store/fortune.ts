@@ -4,6 +4,7 @@
 
 import { defineStore } from 'pinia'
 import { ref } from 'vue'
+import Taro from '@tarojs/taro'
 import { apiGetFortuneValue, apiUpdateFortuneValue } from '@/api/modules/fortune'
 import type { FortuneValue } from '@/types/fortune'
 
@@ -22,6 +23,7 @@ export const useFortuneStore = defineStore('fortune', () => {
     } catch {
       // 首次可能没有数据
       fortuneValue.value = 0
+      Taro.showToast({ title: '加载气运值失败', icon: 'none', duration: 2000 })
     }
   }
 

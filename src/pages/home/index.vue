@@ -1,85 +1,79 @@
 <template>
-  <view class="home-page" :style="{ paddingTop: statusBarHeight + 'px' }">
-    <!-- 顶部信息栏 -->
-    <view class="home-page__header" v-if="userStore.isLoggedIn">
-      <view class="home-page__tree-info">
-        <text class="home-page__tree-name">{{ treeStore.treeName }}</text>
-        <text class="home-page__tree-level">Lv.{{ treeStore.treeLevel }}</text>
-      </view>
-      <view class="home-page__fortune-value">
-        <text class="home-page__fortune-label">气运值</text>
-        <text class="home-page__fortune-num">{{ fortuneStore.fortuneValue }}</text>
-      </view>
-    </view>
+  <view class="home-page">
+    <!-- ===== Canvas 全屏底层 ===== -->
+    <canvas
+      type="2d"
+      id="scene-canvas"
+      class="scene-canvas"
+    />
 
-    <!-- Canvas 场景区域 -->
-    <view class="home-page__scene">
-      <canvas
-        type="2d"
-        id="scene-canvas"
-        class="scene-canvas"
-        :style="{ width: canvasWidth + 'px', height: canvasHeight + 'px' }"
-      />
-      <!-- 场景上的树信息浮层 -->
-      <view class="scene-overlay">
-        <view class="scene-overlay__status" v-if="treeStore.treeStatus !== 'normal'">
-          <text class="status-tag status-tag--wither">枯萎中</text>
+    <!-- ===== UI 浮层（绝对定位覆盖在 Canvas 上） ===== -->
+    <view class="ui-layer" :style="{ paddingTop: statusBarHeight + 'px' }">
+      <!-- 顶部信息栏 -->
+      <view class="ui-layer__header" v-if="userStore.isLoggedIn">
+        <view class="header-left">
+          <text class="tree-name">{{ treeStore.treeName }}</text>
+          <text class="tree-level">Lv.{{ treeStore.treeLevel }}</text>
+          <text v-if="treeStore.treeStatus !== 'normal'" class="status-tag status-tag--wither">枯萎中</text>
         </view>
-      </view>
-    </view>
-
-    <!-- 未登录提示 -->
-    <view class="home-page__login-prompt" v-if="!userStore.isLoggedIn">
-      <text class="login-prompt__emoji">🌱</text>
-      <text class="login-prompt__text">登录后开始种下你的气运树</text>
-      <button class="login-prompt__btn" @tap="goLogin">去登录</button>
-    </view>
-
-    <!-- 今日主运卡片 -->
-    <view class="home-page__fortune" v-if="dailyFortune && userStore.isLoggedIn">
-      <view class="fortune-card" @tap="showFortuneDetail">
-        <view class="fortune-card__header">
-          <text class="fortune-card__tag">今日主运</text>
-        </view>
-        <text class="fortune-card__title">{{ dailyFortune.title }}</text>
-        <text class="fortune-card__desc">{{ dailyFortune.description }}</text>
-      </view>
-    </view>
-
-    <!-- 浇水操作区 -->
-    <view class="home-page__water-area" v-if="userStore.isLoggedIn">
-      <!-- 轮次信息 -->
-      <view class="round-info">
-        <text class="round-info__text">
-          今日第 {{ treeStore.roundsToday + 1 }} 轮 · 第 {{ treeStore.currentRoundWaterCount }}/{{ WATER_PER_ROUND }} 次浇水
-        </text>
-        <view class="round-info__dots">
-          <view
-            v-for="i in WATER_PER_ROUND"
-            :key="i"
-            class="round-dot"
-            :class="{ 'round-dot--active': i <= treeStore.currentRoundWaterCount }"
-          />
+        <view class="header-right">
+          <text class="fortune-label">气运值</text>
+          <text class="fortune-num">{{ fortuneStore.fortuneValue }}</text>
         </view>
       </view>
 
-      <!-- 浇水按钮 -->
-      <button
-        class="water-btn"
-        :class="waterBtnClass"
-        :disabled="!canWater"
-        @tap="handleWater"
-      >
-        <text class="water-btn__icon">💧</text>
-        <text class="water-btn__text">{{ waterBtnText }}</text>
-      </button>
-
-      <!-- 轮次剩余提示 -->
-      <view class="water-hint" v-if="treeStore.freeRoundUsed && treeStore.canWaterMore">
-        <text class="water-hint__text">免费轮次已用完，继续浇水需观看广告（预留）</text>
+      <!-- 枯萎提示（居中偏上） -->
+      <view v-if="isTreeWithering" class="wither-banner">
+        <text class="wither-banner__icon">🥀</text>
+        <text class="wither-banner__text">你的树已经很渴了！赶快浇水吧</text>
       </view>
-      <view class="water-hint" v-if="treeStore.maxRoundsReached">
-        <text class="water-hint__text water-hint__text--done">今日浇水已全部完成，明天再来吧～</text>
+
+      <!-- 底部操作区 -->
+      <view class="ui-layer__bottom">
+        <!-- 今日主运卡片 -->
+        <view class="fortune-wrap" v-if="dailyFortune && userStore.isLoggedIn">
+          <view class="fortune-card" @tap="showFortuneDetail">
+            <view class="fortune-card__header">
+              <text class="fortune-card__tag">今日主运</text>
+            </view>
+            <text class="fortune-card__title">{{ dailyFortune.title }}</text>
+            <text class="fortune-card__desc">{{ dailyFortune.description }}</text>
+          </view>
+        </view>
+
+        <!-- 浇水操作区 -->
+        <view class="water-panel" v-if="userStore.isLoggedIn">
+          <view class="round-info">
+            <text class="round-info__text">
+              今日第 {{ treeStore.roundsToday + 1 }} 轮 · 第 {{ treeStore.currentRoundWaterCount }}/{{ WATER_PER_ROUND }} 次浇水
+            </text>
+            <view class="round-info__dots">
+              <view
+                v-for="i in WATER_PER_ROUND"
+                :key="i"
+                class="round-dot"
+                :class="{ 'round-dot--active': i <= treeStore.currentRoundWaterCount }"
+              />
+            </view>
+          </view>
+
+          <button
+            class="water-btn"
+            :class="waterBtnClass"
+            :disabled="!canWater"
+            @tap="handleWater"
+          >
+            <text class="water-btn__icon">💧</text>
+            <text class="water-btn__text">{{ waterBtnText }}</text>
+          </button>
+
+          <view class="water-hint" v-if="treeStore.freeRoundUsed && treeStore.canWaterMore">
+            <text class="water-hint__text">免费轮次已用完，继续浇水需观看广告（预留）</text>
+          </view>
+          <view class="water-hint" v-if="treeStore.maxRoundsReached">
+            <text class="water-hint__text water-hint__text--done">今日浇水已全部完成，明天再来吧～</text>
+          </view>
+        </view>
       </view>
     </view>
 
@@ -159,7 +153,7 @@
       </view>
     </view>
 
-    <!-- ===== 加载遮罩 ===== -->
+    <!-- ===== 加载遮罩（带进度条） ===== -->
     <view class="loading-overlay" v-if="isPageLoading" :class="{ 'loading-overlay--hide': isFadingOut }">
       <view class="loading-overlay__bg" />
       <view class="loading-overlay__content">
@@ -168,12 +162,14 @@
           <text class="loading-logo__icon">🌳</text>
         </view>
         <text class="loading-overlay__title">气运树</text>
-        <view class="loading-overlay__dots">
-          <view class="loading-dot loading-dot--1" />
-          <view class="loading-dot loading-dot--2" />
-          <view class="loading-dot loading-dot--3" />
+        <text class="loading-overlay__step">{{ loadingTip }}</text>
+        <text class="loading-overlay__percent">{{ loadingPercent }}%</text>
+      </view>
+      <!-- 底部进度条 -->
+      <view class="loading-overlay__progress-bottom">
+        <view class="loading-progress">
+          <view class="loading-progress__bar" :style="{ width: loadingPercent + '%' }" />
         </view>
-        <text class="loading-overlay__tip">{{ loadingTip }}</text>
       </view>
     </view>
   </view>
@@ -187,6 +183,7 @@ import { useUserStore } from '@/store/user'
 import { useFortuneStore } from '@/store/fortune'
 import { useDayNight } from '@/hooks/useDayNight'
 import { SceneManager } from '@/scene/core/SceneManager'
+import { AssetLoader } from '@/utils/AssetLoader'
 import { WATER_PER_ROUND } from '@/constants/tree'
 
 const treeStore = useTreeStore()
@@ -199,6 +196,7 @@ const isWatering = ref(false)
 const isPageLoading = ref(true)
 const isFadingOut = ref(false)
 const loadingTip = ref('正在连接气运森林...')
+const loadingPercent = ref(0)
 const showGuide = ref(false)
 const guideStep = ref(1)
 const showFortunePopup = ref(false)
@@ -208,16 +206,16 @@ const lastFortuneValueGain = ref(0)
 const roundFortune = ref<{ title: string; description: string } | null>(null)
 const dailyFortune = ref<{ title: string; description: string } | null>(null)
 
-// Canvas 尺寸
+// Canvas 尺寸由 CSS 控制（全屏 100%），场景内部通过 Taro.getSystemInfoSync 自适应
 const systemInfo = Taro.getSystemInfoSync()
-const canvasWidth = systemInfo.windowWidth
-const canvasHeight = Math.floor(systemInfo.windowHeight * 0.45)
 const statusBarHeight = systemInfo.statusBarHeight || 20
 
 // 场景管理器
 let sceneManager: SceneManager | null = null
 
 // ---- 计算属性 ----
+const isTreeWithering = computed(() => treeStore.treeStatus === 'withering')
+
 const canWater = computed(() => {
   if (isWatering.value) return false
   if (treeStore.maxRoundsReached) return false
@@ -246,6 +244,9 @@ const handleWater = async () => {
   if (!canWater.value) return
   isWatering.value = true
 
+  // 记录浇水前是否处于枯萎状态
+  const wasWithering = isTreeWithering.value
+
   try {
     const result = await treeStore.waterTree()
     if (result) {
@@ -256,6 +257,11 @@ const handleWater = async () => {
 
       // 触发树弹性动画
       sceneManager?.bounceTree()
+
+      // 如果从枯萎恢复，播放恢复动画
+      if (wasWithering && treeStore.treeStatus === 'normal') {
+        sceneManager?.playTreeRecoverAnimation()
+      }
 
       // 显示单次运势
       lastFortuneText.value = result.fortuneText || '好运 +1'
@@ -280,9 +286,9 @@ const handleWater = async () => {
         }, 2000)
       }
     }
-  } catch (err) {
+  } catch (err: any) {
     console.error('浇水失败:', err)
-    Taro.showToast({ title: '浇水失败，请重试', icon: 'none' })
+    // store 层已通过 Taro.showToast 提示用户，此处仅做日志记录
   } finally {
     isWatering.value = false
   }
@@ -302,10 +308,6 @@ const showFortuneDetail = () => {
 const finishGuide = () => {
   showGuide.value = false
   Taro.removeStorageSync('qiyun_need_guide')
-}
-
-const goLogin = () => {
-  Taro.redirectTo({ url: '/pages/index/index' })
 }
 
 // 完成加载（淡出遮罩）
@@ -328,40 +330,89 @@ watch(period, (newPeriod) => {
   sceneManager?.setPeriod(newPeriod)
 })
 
+// 监听树状态变化，同步枯萎视觉
+watch(() => treeStore.treeStatus, (status) => {
+  sceneManager?.setTreeWithering(status === 'withering')
+})
+
 useReady(async () => {
   // 始终初始化场景（即使未登录也显示背景）
-  // 等待一帧确保 Canvas 节点已渲染到 DOM
   await nextTick()
 
-  loadingTip.value = '正在加载场景...'
-  await initScene()
+  // ---- 构建 AssetLoader ----
+  const loader = new AssetLoader()
+    .setProgressCallback(({ percent, label }) => {
+      loadingTip.value = label
+      loadingPercent.value = percent
+    })
 
-  // 检查登录状态
+  // 步骤1：初始化 Canvas 场景
+  loader.addStep({
+    label: '正在加载场景...',
+    weight: 15,
+    execute: async () => {
+      sceneManager = new SceneManager('scene-canvas')
+      await sceneManager.init()
+      sceneManager.setPeriod(period.value)
+    }
+  })
+
+  // 步骤2：静默登录
   if (!userStore.isLoggedIn) {
-    finishLoading()
-    return // 未登录时只显示场景，不加载数据
+    loader.addStep({
+      label: '正在连接气运森林...',
+      weight: 10,
+      execute: async () => {
+        await userStore.login()
+      }
+    })
   }
 
-  // 加载树信息
-  loadingTip.value = '正在培育你的气运树...'
-  await treeStore.loadCurrentTree()
+  // 步骤3：加载树信息
+  loader.addStep({
+    label: '正在培育你的气运树...',
+    weight: 20,
+    execute: async () => {
+      await treeStore.loadCurrentTree()
+    }
+  })
 
-  // 加载今日状态
-  loadingTip.value = '正在查看今日运势...'
-  await treeStore.loadTodayState()
+  // 步骤4：加载今日状态
+  loader.addStep({
+    label: '正在查看今日运势...',
+    weight: 15,
+    execute: async () => {
+      await treeStore.loadTodayState()
+    }
+  })
 
-  // 加载气运值
-  await fortuneStore.loadFortuneValue()
+  // 步骤5：加载气运值
+  loader.addStep({
+    label: '正在加载气运值...',
+    weight: 10,
+    execute: async () => {
+      await fortuneStore.loadFortuneValue()
+    }
+  })
 
-  // 获取已有主运
+  // 步骤6：加载树图片
+  loader.addStep({
+    label: '正在加载树图片...',
+    weight: 30,
+    execute: async () => {
+      if (treeStore.currentTree) {
+        await sceneManager?.loadTreeImage(treeStore.treeType, treeStore.treeLevel)
+        sceneManager?.setTreeWithering(treeStore.treeStatus === 'withering')
+      }
+    }
+  })
+
+  // 执行加载
+  await loader.run()
+
+  // 加载完成后处理
   if (treeStore.todayState?.dailyFortune) {
     dailyFortune.value = treeStore.todayState.dailyFortune
-  }
-
-  // 加载树图片
-  if (treeStore.currentTree) {
-    loadingTip.value = '正在加载树图片...'
-    await sceneManager?.loadTreeImage(treeStore.treeType, treeStore.treeLevel)
   }
 
   // 检查是否需要显示引导
@@ -370,7 +421,7 @@ useReady(async () => {
     showGuide.value = true
   }
 
-  // 加载完成
+  // 加载完成，淡出遮罩
   finishLoading()
 })
 
@@ -384,260 +435,238 @@ useUnload(() => {
 @import '@/styles/variables.scss';
 
 .home-page {
+  position: relative;
+  width: 100vw;
+  height: 100vh;
+  overflow: hidden;
+}
+
+// ---- Canvas 全屏底层 ----
+// 注意：小程序 canvas 是原生组件，默认浮在最上层。
+// 解决方案：canvas 和 UI 都用 fixed 定位，通过 z-index 控制层级。
+.scene-canvas {
+  position: fixed;
+  top: 0;
+  left: 0;
+  width: 100vw;
+  height: 100vh;
+  z-index: 1;
+}
+
+// ---- UI 浮层（覆盖在 Canvas 上） ----
+.ui-layer {
+  position: fixed;
+  top: 0;
+  left: 0;
+  width: 100vw;
+  height: 100vh;
+  z-index: 10;
   display: flex;
   flex-direction: column;
-  min-height: 100vh;
-  background: $bg-page;
+  justify-content: space-between;
+  pointer-events: none;
 
-  // ---- 顶部栏 ----
+  // 顶部信息栏
   &__header {
     display: flex;
     justify-content: space-between;
     align-items: center;
     padding: $spacing-sm $spacing-md;
-  }
+    background: rgba(0, 0, 0, 0.25);
+    pointer-events: auto;
 
-  &__tree-info {
-    display: flex;
-    align-items: baseline;
-    gap: $spacing-xs;
-  }
-
-  &__tree-name {
-    font-size: $font-lg;
-    font-weight: 700;
-    color: $text-primary;
-  }
-
-  &__tree-level {
-    font-size: $font-md;
-    color: $text-secondary;
-  }
-
-  &__fortune-value {
-    display: flex;
-    align-items: center;
-    background: $bg-card;
-    border-radius: $radius-lg;
-    padding: $spacing-xs $spacing-sm;
-    box-shadow: $shadow-sm;
-  }
-
-  &__fortune-label {
-    font-size: $font-sm;
-    color: $text-secondary;
-    margin-right: $spacing-xs;
-  }
-
-  &__fortune-num {
-    font-size: $font-lg;
-    font-weight: 700;
-    color: $color-secondary;
-  }
-
-  // ---- 场景区域 ----
-  &__scene {
-    position: relative;
-    width: 100%;
-    overflow: hidden;
-    border-radius: 0 0 $radius-lg $radius-lg;
-  }
-
-  // ---- 未登录提示 ----
-  &__login-prompt {
-    display: flex;
-    flex-direction: column;
-    align-items: center;
-    padding: $spacing-xl $spacing-md;
-  }
-
-  .login-prompt {
-    &__emoji {
-      font-size: 80px;
-      margin-bottom: $spacing-md;
-    }
-
-    &__text {
-      font-size: $font-md;
-      color: $text-secondary;
-      margin-bottom: $spacing-md;
-    }
-
-    &__btn {
-      width: 50%;
-      height: 80px;
-      line-height: 80px;
-      border-radius: 40px;
-      background: linear-gradient(135deg, $color-primary, $color-primary-light);
-      color: white;
-      font-size: $font-md;
-      font-weight: 600;
-      border: none;
-
-      &::after {
-        border: none;
-      }
-    }
-  }
-
-  .scene-canvas {
-    display: block;
-    width: 100%;
-  }
-
-  .scene-overlay {
-    position: absolute;
-    top: $spacing-sm;
-    right: $spacing-sm;
-
-    &__status {
-      .status-tag {
-        font-size: $font-xs;
-        padding: 4px 12px;
-        border-radius: $radius-sm;
-        &--wither {
-          background: rgba(255, 165, 0, 0.8);
-          color: white;
-        }
-      }
-    }
-  }
-
-  // ---- 主运卡片 ----
-  &__fortune {
-    padding: $spacing-xs $spacing-md;
-  }
-
-  .fortune-card {
-    background: linear-gradient(135deg, #FFF8E7, #FFF3D6);
-    border-radius: $radius-lg;
-    padding: $spacing-sm $spacing-md;
-    box-shadow: $shadow-sm;
-    position: relative;
-
-    &__header {
-      margin-bottom: $spacing-xs;
-    }
-
-    &__tag {
-      font-size: $font-xs;
-      color: $color-secondary;
-      background: rgba($color-secondary, 0.15);
-      padding: 2px 10px;
-      border-radius: 10px;
-    }
-
-    &__title {
-      display: block;
-      font-size: $font-xl;
-      font-weight: 700;
-      color: $color-secondary;
-      margin-bottom: 4px;
-    }
-
-    &__desc {
-      display: block;
-      font-size: $font-sm;
-      color: $text-secondary;
-      line-height: 1.6;
-    }
-  }
-
-  // ---- 浇水区域 ----
-  &__water-area {
-    padding: $spacing-md;
-    display: flex;
-    flex-direction: column;
-    align-items: center;
-  }
-
-  .round-info {
-    text-align: center;
-    margin-bottom: $spacing-md;
-    width: 100%;
-
-    &__text {
-      display: block;
-      font-size: $font-sm;
-      color: $text-secondary;
-      margin-bottom: $spacing-xs;
-    }
-
-    &__dots {
+    .header-left {
       display: flex;
-      justify-content: center;
-      gap: 12px;
+      align-items: center;
+      gap: $spacing-xs;
+    }
+
+    .tree-name {
+      font-size: $font-lg;
+      font-weight: 700;
+      color: white;
+    }
+
+    .tree-level {
+      font-size: $font-md;
+      color: rgba(255, 255, 255, 0.85);
+    }
+
+    .status-tag {
+      font-size: $font-xs;
+      padding: 2px 10px;
+      border-radius: $radius-sm;
+      margin-left: $spacing-xs;
+      &--wither {
+        background: rgba(255, 152, 0, 0.85);
+        color: white;
+      }
+    }
+
+    .header-right {
+      display: flex;
+      align-items: center;
+      background: rgba(255, 255, 255, 0.15);
+      border-radius: $radius-lg;
+      padding: $spacing-xs $spacing-sm;
+    }
+
+    .fortune-label {
+      font-size: $font-sm;
+      color: rgba(255, 255, 255, 0.7);
+      margin-right: $spacing-xs;
+    }
+
+    .fortune-num {
+      font-size: $font-lg;
+      font-weight: 700;
+      color: #FFD700;
     }
   }
 
-  .round-dot {
-    width: 24px;
-    height: 24px;
-    border-radius: $radius-round;
-    background: rgba($color-primary, 0.15);
-    border: 2px solid rgba($color-primary, 0.3);
-    transition: all $transition-fast;
-
-    &--active {
-      background: $color-primary;
-      border-color: $color-primary;
-      box-shadow: 0 2px 8px rgba($color-primary, 0.4);
-    }
-  }
-
-  .water-btn {
+  // 枯萎提示横幅
+  .wither-banner {
+    align-self: center;
     display: flex;
-    flex-direction: column;
     align-items: center;
     justify-content: center;
-    width: 160px;
-    height: 160px;
-    margin: $spacing-sm auto;
-    border-radius: $radius-round;
-    background: linear-gradient(135deg, #74B9FF, #0984E3);
-    border: none;
-    box-shadow: 0 8px 24px rgba(#0984E3, 0.35);
-    transition: all $transition-normal;
-
-    &::after {
-      border: none;
-    }
-
-    &:active {
-      transform: scale(0.92);
-    }
-
-    &--disabled {
-      opacity: 0.5;
-      box-shadow: none;
-    }
-
-    &--wither {
-      background: linear-gradient(135deg, #FFEAA7, #FDCB6E);
-      box-shadow: 0 8px 24px rgba(#FDCB6E, 0.35);
-    }
+    padding: 16rpx 32rpx;
+    margin-top: $spacing-sm;
+    background: rgba(0, 0, 0, 0.5);
+    border-radius: 16rpx;
+    border: 1px solid rgba(255, 152, 0, 0.5);
+    animation: fadeInDown 0.4s ease;
 
     &__icon {
-      font-size: 48px;
+      font-size: 32rpx;
+      margin-right: 12rpx;
     }
-
     &__text {
-      font-size: $font-md;
-      color: $text-white;
-      font-weight: 600;
-      margin-top: 4px;
+      font-size: 26rpx;
+      color: #FFB74D;
+      font-weight: 500;
     }
   }
 
-  .water-hint {
-    margin-top: $spacing-xs;
-    &__text {
-      font-size: $font-xs;
-      color: $text-light;
-      &--done {
-        color: $color-primary;
-      }
-    }
+  // 底部操作区
+  &__bottom {
+    pointer-events: auto;
+    // 暂时去掉 env()，避免 scss 编译问题，后续用 js 设置 safe-area
+    padding-bottom: $spacing-md;
+    background: linear-gradient(to top, rgba(0, 0, 0, 0.5), rgba(0, 0, 0, 0.2) 60%, transparent);
+    padding-top: $spacing-xl;
+  }
+}
+
+// ---- 主运卡片 ----
+.fortune-wrap {
+  padding: $spacing-xs $spacing-md;
+}
+
+.fortune-card {
+  background: rgba(255, 248, 231, 0.92);
+  border-radius: $radius-lg;
+  padding: $spacing-sm $spacing-md;
+  box-shadow: $shadow-sm;
+
+  &__header { margin-bottom: $spacing-xs; }
+  &__tag {
+    font-size: $font-xs;
+    color: $color-secondary;
+    background: rgba($color-secondary, 0.15);
+    padding: 2px 10px;
+    border-radius: 10px;
+  }
+  &__title {
+    display: block;
+    font-size: $font-xl;
+    font-weight: 700;
+    color: $color-secondary;
+    margin-bottom: 4px;
+  }
+  &__desc {
+    display: block;
+    font-size: $font-sm;
+    color: $text-secondary;
+    line-height: 1.6;
+  }
+}
+
+// ---- 浇水操作区 ----
+.water-panel {
+  padding: $spacing-md;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+}
+
+.round-info {
+  text-align: center;
+  margin-bottom: $spacing-sm;
+  &__text {
+    display: block;
+    font-size: $font-sm;
+    color: rgba(255, 255, 255, 0.9);
+    margin-bottom: $spacing-xs;
+    text-shadow: 0 1px 3px rgba(0, 0, 0, 0.3);
+  }
+  &__dots {
+    display: flex;
+    justify-content: center;
+    gap: 12px;
+  }
+}
+
+.round-dot {
+  width: 24px;
+  height: 24px;
+  border-radius: $radius-round;
+  background: rgba(255, 255, 255, 0.25);
+  border: 2px solid rgba(255, 255, 255, 0.5);
+  transition: all $transition-fast;
+  &--active {
+    background: $color-primary;
+    border-color: $color-primary;
+    box-shadow: 0 2px 8px rgba($color-primary, 0.4);
+  }
+}
+
+.water-btn {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  width: 140px;
+  height: 140px;
+  margin: $spacing-xs auto;
+  border-radius: $radius-round;
+  background: linear-gradient(135deg, #74B9FF, #0984E3);
+  border: none;
+  box-shadow: 0 8px 24px rgba(9, 132, 227, 0.35);
+  transition: all $transition-normal;
+  &::after { border: none; }
+  &:active { transform: scale(0.92); }
+  &--disabled { opacity: 0.5; box-shadow: none; }
+  &--wither {
+    background: linear-gradient(135deg, #FFEAA7, #FDCB6E);
+    box-shadow: 0 8px 24px rgba(253, 203, 110, 0.35);
+  }
+  &__icon { font-size: 48px; }
+  &__text {
+    font-size: $font-md;
+    color: white;
+    font-weight: 600;
+    margin-top: 4px;
+  }
+}
+
+.water-hint {
+  margin-top: $spacing-xs;
+  &__text {
+    font-size: $font-xs;
+    color: rgba(255, 255, 255, 0.8);
+    text-shadow: 0 1px 2px rgba(0, 0, 0, 0.3);
+    &--done { color: #74B9FF; }
   }
 }
 
@@ -895,6 +924,17 @@ useUnload(() => {
   }
 }
 
+@keyframes fadeInDown {
+  from {
+    opacity: 0;
+    transform: translateY(-20px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
 // ---- 加载遮罩 ----
 .loading-overlay {
   position: fixed;
@@ -920,7 +960,7 @@ useUnload(() => {
     left: 0;
     right: 0;
     bottom: 0;
-    background: linear-gradient(180deg, #87CEEB 0%, #E0F0E8 50%, #F5F0E8 100%);
+    background: linear-gradient(180deg, #FFF9E6 0%, #FFF3CC 100%);
   }
 
   &__content {
@@ -929,27 +969,37 @@ useUnload(() => {
     display: flex;
     flex-direction: column;
     align-items: center;
+    flex: 1;
+    justify-content: center;
   }
 
   &__title {
     font-size: 56px;
     font-weight: 700;
-    color: #3D6B3C;
+    color: #5B8C5A;
     letter-spacing: 4px;
     margin-top: $spacing-md;
-    text-shadow: 0 2px 8px rgba(91, 140, 90, 0.2);
+    text-shadow: 0 2px 8px rgba(91, 140, 90, 0.15);
   }
 
-  &__dots {
-    display: flex;
-    gap: 12px;
-    margin-top: $spacing-lg;
-  }
-
-  &__tip {
+  &__step {
     font-size: $font-sm;
-    color: $text-secondary;
+    color: #8B8178;
     margin-top: $spacing-md;
+  }
+
+  &__percent {
+    font-size: $font-xs;
+    color: #B0A89E;
+    margin-top: $spacing-xs;
+  }
+
+  &__progress-bottom {
+    position: absolute;
+    bottom: 0;
+    left: 0;
+    right: 0;
+    padding: 0 60rpx 80rpx;
   }
 }
 
@@ -968,26 +1018,18 @@ useUnload(() => {
   }
 }
 
-.loading-dot {
-  width: 12px;
-  height: 12px;
-  border-radius: $radius-round;
-  background: $color-primary;
-  animation: dotBounce 1.2s ease-in-out infinite;
+.loading-progress {
+  width: 100%;
+  height: 6px;
+  background: rgba(91, 140, 90, 0.15);
+  border-radius: 3px;
+  overflow: hidden;
 
-  &--1 { animation-delay: 0s; }
-  &--2 { animation-delay: 0.2s; }
-  &--3 { animation-delay: 0.4s; }
-}
-
-@keyframes dotBounce {
-  0%, 80%, 100% {
-    transform: scale(0.6);
-    opacity: 0.4;
-  }
-  40% {
-    transform: scale(1);
-    opacity: 1;
+  &__bar {
+    height: 100%;
+    background: linear-gradient(90deg, #5B8C5A, #8FBC8F);
+    border-radius: 3px;
+    transition: width 0.3s ease;
   }
 }
 </style>

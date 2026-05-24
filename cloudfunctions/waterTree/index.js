@@ -410,24 +410,22 @@ async function generateMainFortune(fortuneResults, userId, today) {
     .get()
 
   if (existing.length > 0) {
-    // 更新
-    await db.collection('daily_fortune').doc(existing[0]._id).update({
-      data: { mainFortune, combination, title, description, updatedAt: now }
-    })
-  } else {
-    // 新建
-    await db.collection('daily_fortune').add({
-      data: {
-        userId,
-        date: today,
-        mainFortune,
-        combination,
-        title,
-        description,
-        createdAt: now
-      }
-    })
+    // 已有主运记录，直接返回，不再重新生成
+    return { title: existing[0].title, description: existing[0].description }
   }
+
+  // 不存在则新建
+  await db.collection('daily_fortune').add({
+    data: {
+      userId,
+      date: today,
+      mainFortune,
+      combination,
+      title,
+      description,
+      createdAt: now
+    }
+  })
 
   return { title, description }
 }

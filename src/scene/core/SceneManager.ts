@@ -49,22 +49,27 @@ export class SceneManager {
 
     this.canvas = canvasNode
 
-    // 获取设备信息计算画布尺寸
+    // 获取设备信息计算画布尺寸（全屏）
     const systemInfo = Taro.getSystemInfoSync()
     const dpr = systemInfo.pixelRatio || 2
     const canvasWidth = systemInfo.windowWidth * dpr
-    const canvasHeight = (systemInfo.windowHeight * 0.5) * dpr // 场景占屏幕 50%
+    const canvasHeight = systemInfo.windowHeight * dpr
 
     this.renderer.init(canvasNode, canvasWidth, canvasHeight)
 
     // 创建节点
     this.backgroundNode = new BackgroundNode(canvasWidth, canvasHeight)
-    this.treeNode = new TreeNode(
-      canvasWidth / 2 - 100 * dpr,
-      canvasHeight * 0.25,
-      '🌱'
-    )
-    this.treeNode.setScale(dpr * 0.8)
+
+    // 树尺寸自适应：宽度为屏幕的 35%，高度为宽度的 1.4 倍，居中偏下
+    const treeWidth = canvasWidth * 0.35
+    const treeHeight = treeWidth * 1.4
+    const treeX = (canvasWidth - treeWidth) / 2
+    const treeY = canvasHeight * 0.35
+
+    this.treeNode = new TreeNode(treeX, treeY, '🌱')
+    this.treeNode.width = treeWidth
+    this.treeNode.height = treeHeight
+    this.treeNode.setScale(1)
 
     this.particleNode = new ParticleNode(canvasWidth, canvasHeight, 15)
 
@@ -104,16 +109,17 @@ export class SceneManager {
   }
 
   // 加载树图片（从外部调用，传入树种和等级）
-  async loadTreeImage(treeType: string, level: number) {
+  // 暂时所有树种共用fuyun图片，待各树种美术资源就绪后按实际treeType加载
+  async loadTreeImage(_treeType: string, level: number) {
     if (!this.canvas) {
       console.warn('[SceneManager] Canvas 未初始化，无法加载树图片')
       return
     }
 
-    // 构建路径：trees/{treeType}/{treeType}-level-{level-1}.webp
+    // 构建路径：统一使用 fuyun 图片
     // 图片编号从 0 开始，等级从 1 开始，所以需要 level-1
     const imageLevel = Math.max(0, level - 1) // 确保不为负数
-    const path = `trees/${treeType}/${treeType}-level-${imageLevel}.webp`
+    const path = `trees/fuyun/fuyun-level-${imageLevel}.webp`
 
     try {
       const img = await loadCloudImage(this.canvas, path)
@@ -150,6 +156,31 @@ export class SceneManager {
     } else {
       this.particleNode?.setColor('rgba(255, 215, 0, ')
     }
+  }
+
+  // 播放升级特效（金色光芒爆发 + 粒子飞散）
+  playUpgradeEffect() {
+    if (!this.treeNode || !this.particleNode) return
+
+    // 获取树节点的中心位置
+    const centerX = this.treeNode.getCenterX()
+    const centerY = this.treeNode.getCenterY()
+
+    // 触发树的升级动画（缩放 + 光晕）
+    this.treeNode.playUpgradeAnimation()
+
+    // 触发粒子爆发
+    this.particleNode.burst(centerX, centerY, 25)
+  }
+
+  // 设置树的枯萎状态
+  setTreeWithering(value: boolean) {
+    this.treeNode?.setWithering(value)
+  }
+
+  // 播放树恢复动画（从枯萎恢复时调用）
+  playTreeRecoverAnimation() {
+    this.treeNode?.playRecoverAnimation()
   }
 
   // 销毁

@@ -8,16 +8,20 @@ cloud.init({
 const db = cloud.database()
 
 const GROWTH_CONFIG = [
-  { level: 1, needRounds: 0, treeScale: 0.6 },
-  { level: 2, needRounds: 2, treeScale: 0.7 },
-  { level: 3, needRounds: 4, treeScale: 0.8 },
-  { level: 4, needRounds: 7, treeScale: 0.85 },
-  { level: 5, needRounds: 10, treeScale: 0.9 },
-  { level: 6, needRounds: 14, treeScale: 0.95 },
-  { level: 7, needRounds: 18, treeScale: 1.0 },
-  { level: 8, needRounds: 23, treeScale: 1.05 },
-  { level: 9, needRounds: 28, treeScale: 1.1 },
-  { level: 10, needRounds: 35, treeScale: 1.2 }
+  { level: 1, needRounds: 0, treeScale: 0.5 },
+  { level: 2, needRounds: 2, treeScale: 0.55 },
+  { level: 3, needRounds: 4, treeScale: 0.6 },
+  { level: 4, needRounds: 7, treeScale: 0.65 },
+  { level: 5, needRounds: 10, treeScale: 0.7 },
+  { level: 6, needRounds: 14, treeScale: 0.75 },
+  { level: 7, needRounds: 18, treeScale: 0.8 },
+  { level: 8, needRounds: 23, treeScale: 0.85 },
+  { level: 9, needRounds: 28, treeScale: 0.9 },
+  { level: 10, needRounds: 35, treeScale: 0.95 },
+  { level: 11, needRounds: 43, treeScale: 1.0 },
+  { level: 12, needRounds: 52, treeScale: 1.05 },
+  { level: 13, needRounds: 62, treeScale: 1.1 },
+  { level: 14, needRounds: 75, treeScale: 1.2 }
 ]
 
 const WITHER_DAYS_THRESHOLD = 3

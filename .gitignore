@@ -33,6 +33,10 @@ yarn-error.log*
 # 系统
 .DS_Store
 Thumbs.db
+nul
+
+# 工具缓存
+.workbuddy/
 
 # Qoder 报告
 .qoder/reports/

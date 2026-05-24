@@ -1,4 +1,6 @@
 export default definePageConfig({
   navigationBarTitleText: '气运树',
-  navigationStyle: 'custom'
+  navigationStyle: 'custom',
+  disableScroll: true,
+  usingComponents: {}
 })

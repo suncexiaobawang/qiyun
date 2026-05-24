@@ -5,6 +5,7 @@
   "description": "气运树 - 疗愈型微信小程序",
   "appid": "wx5de01dd0132af1b7",
   "setting": {
+    "__usePrivacyCheck__": true,
     "urlCheck": true,
     "es6": false,
     "enhance": false,

@@ -26,7 +26,12 @@ const DEFAULT_GROWTH_CONFIG = [
 ]
 
 const TREE_TYPES = [
-  { type: 'fuyun', name: '福运树', fortune: '福运' }
+  { type: 'fuyun', name: '福运树', emoji: '🌳', fortune: '福运' },
+  { type: 'blessing', name: '福气树', emoji: '🌲', fortune: '福运' },
+  { type: 'wealth', name: '财运树', emoji: '🌴', fortune: '财运' },
+  { type: 'love', name: '桃花树', emoji: '🌸', fortune: '桃花运' },
+  { type: 'smooth', name: '顺利树', emoji: '🎋', fortune: '顺运' },
+  { type: 'career', name: '事业树', emoji: '🎄', fortune: '事业运' }
 ]
 
 exports.main = async (event, context) => {
