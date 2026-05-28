@@ -19,7 +19,9 @@ const config: UserConfig = {
   plugins: ['@tarojs/plugin-framework-vue3'],
   defineConstants: {},
   copy: {
-    patterns: [],
+    patterns: [
+      { from: 'src/assets', to: 'dist/assets' }
+    ],
     options: {}
   },
   framework: 'vue3',

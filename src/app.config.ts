@@ -1,6 +1,7 @@
 export default defineAppConfig({
   pages: [
-    'pages/home/index'
+    'pages/home/index',
+    'pages/engine-test/index'
   ],
   window: {
     backgroundTextStyle: 'light',

@@ -78,7 +78,7 @@ const handleDisagree = () => {
 }
 </script>
 
-<style lang="scss" scoped>
+<style lang="scss">
 @import '@/styles/variables.scss';
 
 .privacy-popup {

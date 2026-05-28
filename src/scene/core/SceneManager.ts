@@ -60,16 +60,20 @@ export class SceneManager {
     // 创建节点
     this.backgroundNode = new BackgroundNode(canvasWidth, canvasHeight)
 
-    // 树尺寸自适应：宽度为屏幕的 35%，高度为宽度的 1.4 倍，居中偏下
+    // 树尺寸自适应：宽度为屏幕的 35%，高度为宽度的 1.4 倍
+    // 使用底部绝对定位：树底部距离画布底部固定距离，不随屏幕高度比例变化
     const treeWidth = canvasWidth * 0.35
     const treeHeight = treeWidth * 1.4
     const treeX = (canvasWidth - treeWidth) / 2
-    const treeY = canvasHeight * 0.35
+    const TREE_BOTTOM_OFFSET = 260 // 逻辑像素：树底部到画布底部的固定距离（比之前 35% 位置下移约 100px）
+    const treeY = canvasHeight - TREE_BOTTOM_OFFSET * dpr - treeHeight
 
     this.treeNode = new TreeNode(treeX, treeY, '🌱')
     this.treeNode.width = treeWidth
     this.treeNode.height = treeHeight
     this.treeNode.setScale(1)
+    // 初始隐藏，等 loadTreeImage 成功后再显示，避免 🌱 占位符闪烁
+    this.treeNode.visible = false
 
     this.particleNode = new ParticleNode(canvasWidth, canvasHeight, 15)
 
@@ -124,6 +128,8 @@ export class SceneManager {
     try {
       const img = await loadCloudImage(this.canvas, path)
       this.treeNode?.setTreeImage(img)
+      // 图片加载成功后显示树节点
+      if (this.treeNode) this.treeNode.visible = true
       console.log(`[SceneManager] 树图片加载成功: ${path}`)
     } catch (err) {
       console.warn(`[SceneManager] 树图片加载失败，使用 emoji fallback: ${path}`, err)

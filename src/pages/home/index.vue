@@ -1,13 +1,22 @@
 <template>
   <view class="home-page">
-    <!-- ===== Canvas 全屏底层 ===== -->
+    <!-- ===== Canvas 全屏底层（loading 期间 display:none，避免原生组件遮挡 loading 遮罩） ===== -->
     <canvas
+      v-show="!isPageLoading"
       type="2d"
       id="scene-canvas"
       class="scene-canvas"
     />
 
-    <!-- ===== UI 浮层（绝对定位覆盖在 Canvas 上） ===== -->
+    <!-- ===== 悬浮按钮（cover-view 覆盖 Canvas 原生组件） ===== -->
+    <cover-view
+      v-if="userStore.isLoggedIn && !isPageLoading"
+      class="tree-float-btn"
+      @tap="handleWater"
+    >
+      <cover-image class="tree-float-btn__img" :src="ANNIU_CLOUD_PATH" />
+    </cover-view>
+
     <view class="ui-layer" :style="{ paddingTop: statusBarHeight + 'px' }">
       <!-- 顶部信息栏 -->
       <view class="ui-layer__header" v-if="userStore.isLoggedIn">
@@ -22,7 +31,6 @@
         </view>
       </view>
 
-      <!-- 枯萎提示（居中偏上） -->
       <view v-if="isTreeWithering" class="wither-banner">
         <text class="wither-banner__icon">🥀</text>
         <text class="wither-banner__text">你的树已经很渴了！赶快浇水吧</text>
@@ -185,6 +193,7 @@ import { useDayNight } from '@/hooks/useDayNight'
 import { SceneManager } from '@/scene/core/SceneManager'
 import { AssetLoader } from '@/utils/AssetLoader'
 import { WATER_PER_ROUND } from '@/constants/tree'
+const ANNIU_CLOUD_PATH = 'cloud://cloudbase-6gfkuetlc28fe82a.636c-cloudbase-6gfkuetlc28fe82a-1397474923/ui/anniu.png'
 
 const treeStore = useTreeStore()
 const userStore = useUserStore()
@@ -431,7 +440,7 @@ useUnload(() => {
 })
 </script>
 
-<style lang="scss" scoped>
+<style lang="scss">
 @import '@/styles/variables.scss';
 
 .home-page {
@@ -441,9 +450,7 @@ useUnload(() => {
   overflow: hidden;
 }
 
-// ---- Canvas 全屏底层 ----
-// 注意：小程序 canvas 是原生组件，默认浮在最上层。
-// 解决方案：canvas 和 UI 都用 fixed 定位，通过 z-index 控制层级。
+// ---- Canvas 全屏底层（loading 期间 v-show 隐藏，避免原生组件遮挡 loading 遮罩） ----
 .scene-canvas {
   position: fixed;
   top: 0;
@@ -451,6 +458,21 @@ useUnload(() => {
   width: 100vw;
   height: 100vh;
   z-index: 1;
+}
+
+// ---- 悬浮按钮（ui-layer 内部 absolute 定位，树偏下位置） ----
+.tree-float-btn {
+  position: fixed;
+  bottom: 300px;
+  left: 50%;
+  transform: translateX(-50%);
+  width: 280px;
+  height: 100px;
+
+  &__img {
+    width: 100%;
+    height: 100%;
+  }
 }
 
 // ---- UI 浮层（覆盖在 Canvas 上） ----
